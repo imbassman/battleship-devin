@@ -1,6 +1,7 @@
 (function () {
   const playerBoardEl = document.getElementById('player-board');
   const enemyBoardEl = document.getElementById('enemy-board');
+  const startScreen = document.getElementById('start-screen');
   const setupScreen = document.getElementById('setup-screen');
   const battleScreen = document.getElementById('battle-screen');
   const setupBoardSlot = document.getElementById('setup-board-slot');
@@ -16,13 +17,30 @@
   const resetBtn = document.getElementById('reset-btn');
   const startBtn = document.getElementById('start-btn');
   const restartBtn = document.getElementById('restart-btn');
+  const setupBoardTitle = document.getElementById('setup-board-title');
+  const playerBoardTitle = document.getElementById('player-board-title');
+  const enemyBoardTitle = document.getElementById('enemy-board-title');
+  const toastEl = document.getElementById('toast');
+  const gameoverScreen = document.getElementById('gameover-screen');
+  const mayorHeadlineEl = document.getElementById('mayor-headline');
+  const mayorBodyEl = document.getElementById('mayor-body');
+  const playAgainBtn = document.getElementById('play-again-btn');
+  const chooseSfBtn = document.getElementById('choose-sf');
+  const chooseNycBtn = document.getElementById('choose-nyc');
   const modal = document.getElementById('confirm-modal');
   const confirmYes = document.getElementById('confirm-yes');
   const confirmNo = document.getElementById('confirm-no');
 
+  const CITIES = {
+    sf: { harbor: 'San Francisco Bay', defense: 'San Francisco' },
+    nyc: { harbor: 'New York Harbor', defense: 'New York' },
+  };
+
   let game = createGame();
-  let phase = 'setup';
-  let selected = 0;
+  let phase = 'title';
+  let playerCity = null;
+  let enemyCity = null;
+  let selected = -1;
   let carried = -1;
   let horiz = true;
   let lastHover = null;
@@ -123,13 +141,61 @@
     } else if (allPlaced()) {
       setupHint.textContent = 'All ships deployed. Press Start Battle, or click a ship to move it.';
     } else {
-      setupHint.textContent = 'Select a ship below, then click your board to place it.';
+      setupHint.textContent = 'Select a ship below to place it, or click a deployed ship to move it.';
     }
     startBtn.disabled = !allPlaced();
   }
 
   function saySetup(text) {
     setupMessageEl.textContent = text || '';
+  }
+
+  function paintLandmarks() {
+    document.querySelectorAll('.landmarks').forEach((svg) => {
+      const cityKey = svg.dataset.side === 'player' ? playerCity : enemyCity;
+      const art = cityKey && window.HARBOR_LANDMARKS ? HARBOR_LANDMARKS[cityKey] : '';
+      svg.innerHTML = art || '';
+    });
+  }
+
+  function chooseCity(key) {
+    playerCity = key;
+    enemyCity = key === 'sf' ? 'nyc' : 'sf';
+    setupBoardTitle.textContent = 'Your Fleet — ' + CITIES[playerCity].harbor;
+    playerBoardTitle.textContent = CITIES[playerCity].harbor + ' — You';
+    enemyBoardTitle.textContent = CITIES[enemyCity].harbor + ' — Enemy';
+    paintLandmarks();
+    phase = 'setup';
+    startScreen.classList.add('hidden');
+    setupScreen.classList.remove('hidden');
+    renderSetup();
+    renderBoards();
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+  }
+
+  function showGameOver() {
+    const win = game.winner === 'player';
+    const city = CITIES[playerCity].defense;
+    mayorHeadlineEl.textContent = win
+      ? 'VICTORY — ' + city.toUpperCase() + ' IS SAFE'
+      : 'DEFEAT — ' + city.toUpperCase() + ' HAS FALLEN';
+    mayorHeadlineEl.className = 'letter-headline ' + (win ? 'win' : 'lose');
+    mayorBodyEl.textContent = win
+      ? 'To the people of ' + city +
+        ': our harbor stands, our skyline stands, and our way of life stands — because you stood watch tonight. Every enemy vessel resting on the seabed is a morning this city gets to keep. The Office of the Mayor thanks you, Defender, and invites you to a celebration at dawn.'
+      : 'To the people of ' + city +
+        ': tonight the harbor was lost. We grieve with you, Defender, and we thank you for fighting anyway. The city will rise again — and we will be ready next time.';
+    gameoverScreen.classList.remove('hidden');
+  }
+
+  function maybeGameOver() {
+    if (phase === 'battle' && game.over) setTimeout(showGameOver, 900);
   }
 
   function updateStatus() {
@@ -190,13 +256,25 @@
   function onPlayerCellClick(r, c) {
     if (phase !== 'setup') return;
     const existing = shipAt(game.player, r, c);
-    if (existing) {
-      saySetup("Can't place here — overlaps your " + existing.name);
-      return;
-    }
     const def = selectedDef();
     if (!def) {
-      saySetup('Select a ship below to place or move.');
+      if (existing) {
+        const idx = SHIP_DEFS.findIndex((d) => d.name === existing.name);
+        removeShip(existing.name);
+        carried = idx;
+        selected = idx;
+        horiz = existing.horiz;
+        saySetup('');
+      } else {
+        saySetup('Select a ship below to place it, or click a deployed ship to move it.');
+      }
+      renderSetup();
+      renderBoards();
+      previewLast();
+      return;
+    }
+    if (existing) {
+      saySetup("Can't place here — overlaps your " + existing.name);
       return;
     }
     try {
@@ -205,8 +283,8 @@
       saySetup("Can't place " + def.name + ' here');
       return;
     }
-    if (carried === selected) carried = -1;
-    selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
+    carried = -1;
+    selected = -1;
     saySetup('');
     renderSetup();
     renderBoards();
@@ -248,7 +326,11 @@
     } catch (e) {
       return;
     }
+    if (res.result === 'sunk') {
+      toast('HARBOR COMMAND: Enemy ' + res.ship.name + ' destroyed.');
+    }
     renderBoards();
+    maybeGameOver();
     if (!game.over) setTimeout(aiTurn, 500);
   }
 
@@ -264,7 +346,11 @@
       statusMainEl.className = 'lose';
       return;
     }
+    if (res.result === 'sunk') {
+      toast('HARBOR COMMAND: Our ' + res.ship.name + ' has been sunk.');
+    }
     renderBoards();
+    maybeGameOver();
     inputLocked = true;
     updateStatus();
     setTimeout(() => {
@@ -291,25 +377,37 @@
   function reset() {
     game = createGame();
     phase = 'setup';
-    selected = 0;
+    selected = -1;
     carried = -1;
     horiz = true;
     lastHover = null;
     inputLocked = false;
     saySetup('');
+    startScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
     battleScreen.classList.add('hidden');
+    gameoverScreen.classList.add('hidden');
     setupBoardSlot.appendChild(playerBoardEl);
     renderSetup();
     renderBoards();
     clearPreview();
   }
 
+  function toTitle() {
+    reset();
+    playerCity = null;
+    enemyCity = null;
+    paintLandmarks();
+    setupScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    phase = 'title';
+  }
+
   function requestRestart() {
     if (phase === 'battle' && !game.over) {
       modal.classList.remove('hidden');
     } else {
-      reset();
+      toTitle();
     }
   }
 
@@ -320,13 +418,18 @@
     previewLast();
   }
 
+  chooseSfBtn.addEventListener('click', () => chooseCity('sf'));
+  chooseNycBtn.addEventListener('click', () => chooseCity('nyc'));
+
+  playAgainBtn.addEventListener('click', toTitle);
+
   rotateBtn.addEventListener('click', rotate);
 
   randomizeBtn.addEventListener('click', () => {
     if (phase !== 'setup') return;
     game.randomizePlayer();
     carried = -1;
-    selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
+    selected = -1;
     saySetup('');
     renderSetup();
     renderBoards();
@@ -341,7 +444,7 @@
 
   confirmYes.addEventListener('click', () => {
     modal.classList.add('hidden');
-    reset();
+    toTitle();
   });
 
   confirmNo.addEventListener('click', () => modal.classList.add('hidden'));
@@ -363,6 +466,12 @@
       pCell.addEventListener('mouseleave', clearPreview);
     }
   }
+
+  startScreen.classList.remove('hidden');
+  setupScreen.classList.add('hidden');
+  battleScreen.classList.add('hidden');
+  gameoverScreen.classList.add('hidden');
+  modal.classList.add('hidden');
 
   renderSetup();
   renderBoards();
