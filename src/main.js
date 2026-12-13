@@ -9,7 +9,8 @@
   const shipListEl = document.getElementById('ship-list');
   const setupHint = document.getElementById('setup-hint');
   const setupMessageEl = document.getElementById('setup-message');
-  const messageEl = document.getElementById('message');
+  const statusMainEl = document.getElementById('status-main');
+  const statusHistoryEl = document.getElementById('status-history');
   const rotateBtn = document.getElementById('rotate-btn');
   const randomizeBtn = document.getElementById('randomize-btn');
   const resetBtn = document.getElementById('reset-btn');
@@ -22,9 +23,10 @@
   let game = createGame();
   let phase = 'setup';
   let selected = 0;
+  let carried = -1;
   let horiz = true;
   let lastHover = null;
-  const log = [];
+  const history = [];
 
   function placedNames() {
     return new Set(game.player.ships.map((s) => s.name));
@@ -37,6 +39,10 @@
 
   function selectedDef() {
     return selected >= 0 ? SHIP_DEFS[selected] : null;
+  }
+
+  function carriedDef() {
+    return carried >= 0 ? SHIP_DEFS[carried] : null;
   }
 
   function buildBoard(el, onClick) {
@@ -104,11 +110,15 @@
     });
 
     const def = selectedDef();
-    if (def) {
+    if (def && carried === selected) {
+      setupHint.textContent =
+        'Carrying ' + def.name + ' — click a cell on your board to place it (' +
+        (horiz ? 'horizontal' : 'vertical') + '). Press R or Rotate to change orientation.';
+    } else if (def) {
       setupHint.textContent =
         'Placing ' + def.name + ' (' + def.size + ' cells, ' +
         (horiz ? 'horizontal' : 'vertical') +
-        '). Click a ship on the board to pick it up. Press R or Rotate to change orientation.';
+        '). Click a ship button to pick one up. Press R or Rotate to change orientation.';
     } else if (allPlaced()) {
       setupHint.textContent = 'All ships deployed. Press Start Battle, or click a ship to move it.';
     } else {
@@ -121,19 +131,45 @@
     setupMessageEl.textContent = text || '';
   }
 
+  function updateStatus() {
+    let main;
+    let cls = '';
+    if (phase === 'battle') {
+      if (game.over) {
+        main =
+          game.winner === 'player'
+            ? 'Victory! All enemy ships destroyed.'
+            : 'Defeat. Your fleet has been destroyed.';
+        cls = game.winner === 'player' ? 'win' : 'lose';
+      } else {
+        main =
+          game.turn === 'player'
+            ? 'Your turn — fire on Enemy Waters'
+            : 'Enemy turn…';
+      }
+    } else {
+      main = 'Deploy your fleet';
+    }
+    statusMainEl.textContent = main;
+    statusMainEl.className = cls;
+    statusHistoryEl.innerHTML = '';
+    for (const h of history) {
+      const div = document.createElement('div');
+      div.className = 'history-entry' + (h.cls ? ' ' + h.cls : '');
+      div.textContent = h.text;
+      statusHistoryEl.appendChild(div);
+    }
+  }
+
   function say(text, cls) {
-    const div = document.createElement('div');
-    if (cls) div.className = cls;
-    div.textContent = text;
-    log.push(div);
-    if (log.length > 8) log.shift();
-    messageEl.innerHTML = '';
-    for (const el of log) messageEl.appendChild(el);
+    history.push({ text, cls });
+    if (history.length > 3) history.shift();
+    updateStatus();
   }
 
   function clearLog() {
-    log.length = 0;
-    messageEl.innerHTML = '';
+    history.length = 0;
+    updateStatus();
   }
 
   function removeShip(name) {
@@ -147,9 +183,17 @@
 
   function onShipChoice(i) {
     if (phase !== 'setup') return;
+    const carrying = carriedDef();
+    if (carrying && i !== carried) {
+      saySetup('Place your ' + carrying.name + ' first.');
+      return;
+    }
     const def = SHIP_DEFS[i];
     const existing = removeShip(def.name);
-    if (existing) horiz = existing.horiz;
+    if (existing) {
+      carried = i;
+      horiz = existing.horiz;
+    }
     selected = i;
     saySetup('');
     renderSetup();
@@ -161,22 +205,21 @@
     if (phase !== 'setup') return;
     const existing = shipAt(game.player, r, c);
     if (existing) {
-      removeShip(existing.name);
-      selected = SHIP_DEFS.findIndex((d) => d.name === existing.name);
-      horiz = existing.horiz;
-      renderSetup();
-      renderBoards();
-      previewLast();
+      saySetup("Can't place here — overlaps your " + existing.name);
       return;
     }
     const def = selectedDef();
-    if (!def) return;
+    if (!def) {
+      saySetup('Select a ship below to place or move.');
+      return;
+    }
     try {
       placeShip(game.player, def.name, r, c, horiz);
     } catch (e) {
-      saySetup(e.message);
+      saySetup("Can't place " + def.name + ' here');
       return;
     }
+    if (carried === selected) carried = -1;
     selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
     saySetup('');
     renderSetup();
@@ -271,6 +314,7 @@
     game = createGame();
     phase = 'setup';
     selected = 0;
+    carried = -1;
     horiz = true;
     lastHover = null;
     clearLog();
@@ -304,6 +348,7 @@
     if (phase !== 'setup') return;
     game.randomizePlayer();
     selected = -1;
+    carried = -1;
     saySetup('');
     renderSetup();
     renderBoards();

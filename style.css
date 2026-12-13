@@ -131,45 +131,84 @@ h2 {
   background: #8f3f3f;
 }
 
-.cell.miss {
-  background: #173a5c;
-}
-
-.cell.miss::after {
-  content: "•";
-  color: #5f87ad;
+.cell.miss::after,
+.cell.hit::after,
+.cell.sunk::after {
+  content: "✕";
   display: block;
   text-align: center;
   line-height: 28px;
 }
 
+.cell.miss {
+  background: #27517e;
+}
+
+.cell.miss::after {
+  color: #8fa8c0;
+}
+
 .cell.hit {
-  background: #d95f43;
+  background: #a83c2a;
+}
+
+.cell.hit::after {
+  color: #ffd9d0;
 }
 
 .cell.sunk {
-  background: #5c1f16;
+  background: #4a1f18;
+}
+
+.cell.sunk::after {
+  color: #ff8a75;
 }
 
 #enemy-board .cell:not(.miss):not(.hit):not(.sunk) {
   cursor: crosshair;
 }
 
-#message {
-  min-height: 24px;
+#status-banner {
+  max-width: 900px;
+  margin: 0 auto 16px;
+  padding: 10px 16px;
+  background: #13253c;
+  border: 1px solid #24405f;
+  border-radius: 8px;
   text-align: center;
-  margin: 16px 0 8px;
+}
+
+#status-main {
   font-size: 1.05rem;
 }
 
-#message .win {
+#status-main.win {
   color: #7fd18b;
   font-weight: bold;
 }
 
-#message .lose {
+#status-main.lose {
   color: #ff8a75;
   font-weight: bold;
+}
+
+#status-history {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #9db4cc;
+  min-height: 1.1em;
+}
+
+#status-history .history-entry + .history-entry {
+  margin-top: 2px;
+}
+
+#status-history .win {
+  color: #7fd18b;
+}
+
+#status-history .lose {
+  color: #ff8a75;
 }
 
 #setup-controls,
