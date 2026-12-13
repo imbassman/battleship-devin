@@ -77,6 +77,59 @@ test('randomizeShips places all ships without overlap', () => {
   }
 });
 
+test('randomizePlayer keeps manually placed ships and fills the rest', () => {
+  const game = createGame();
+  placeShip(game.player, 'Carrier', 0, 0, true); // (0,0)-(0,4)
+  placeShip(game.player, 'Destroyer', 9, 0, true); // (9,0)-(9,1)
+  game.randomizePlayer();
+
+  assert.equal(game.player.ships.length, SHIP_DEFS.length);
+  const carrier = game.player.ships.find((s) => s.name === 'Carrier');
+  const destroyer = game.player.ships.find((s) => s.name === 'Destroyer');
+  assert.deepEqual(carrier.cells, [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]]);
+  assert.equal(carrier.horiz, true);
+  assert.deepEqual(destroyer.cells, [[9, 0], [9, 1]]);
+
+  const seen = new Set();
+  for (const s of game.player.ships) {
+    for (const [r, c] of s.cells) {
+      const k = r + ',' + c;
+      assert.ok(!seen.has(k), 'randomized ship overlaps at ' + k);
+      seen.add(k);
+    }
+  }
+});
+
+test('randomizePlayer re-rolls the whole fleet when all ships are placed', () => {
+  const game = createGame();
+  const manual = {};
+  manual.Carrier = placeShip(game.player, 'Carrier', 0, 0, true);
+  manual.Battleship = placeShip(game.player, 'Battleship', 2, 0, false);
+  manual.Cruiser = placeShip(game.player, 'Cruiser', 4, 5, true);
+  manual.Submarine = placeShip(game.player, 'Submarine', 6, 8, false);
+  manual.Destroyer = placeShip(game.player, 'Destroyer', 9, 0, true);
+  game.randomizePlayer();
+
+  assert.equal(game.player.ships.length, SHIP_DEFS.length);
+  const seen = new Set();
+  for (const s of game.player.ships) {
+    for (const [r, c] of s.cells) {
+      const k = r + ',' + c;
+      assert.ok(!seen.has(k), 'overlap at ' + k);
+      seen.add(k);
+    }
+  }
+  const identical = SHIP_DEFS.every((d) => {
+    const now = game.player.ships.find((s) => s.name === d.name);
+    const before = manual[d.name];
+    return (
+      now.horiz === before.horiz &&
+      now.cells.every(([r, c], i) => r === before.cells[i][0] && c === before.cells[i][1])
+    );
+  });
+  assert.equal(identical, false, 'fleet was not re-randomized');
+});
+
 test('fire returns miss on water and hit on ship', () => {
   const board = createBoard();
   placeShip(board, 'Destroyer', 0, 0, true); // cells (0,0),(0,1)

@@ -361,8 +361,8 @@
   randomizeBtn.addEventListener('click', () => {
     if (phase !== 'setup') return;
     game.randomizePlayer();
-    selected = -1;
     carried = -1;
+    selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
     saySetup('');
     renderSetup();
     renderBoards();

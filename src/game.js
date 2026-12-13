@@ -55,20 +55,28 @@ function placeShip(board, name, r, c, horiz) {
   return ship;
 }
 
+function placeRandomly(board, def) {
+  for (let guard = 0; guard < 10000; guard++) {
+    const horiz = Math.random() < 0.5;
+    const r = Math.floor(Math.random() * BOARD_SIZE);
+    const c = Math.floor(Math.random() * BOARD_SIZE);
+    if (canPlace(board, r, c, def.size, horiz)) {
+      placeShip(board, def.name, r, c, horiz);
+      return;
+    }
+  }
+  throw new Error('Failed to place ' + def.name);
+}
+
 function randomizeShips(board) {
   board.ships = [];
+  for (const def of SHIP_DEFS) placeRandomly(board, def);
+}
+
+function fillRemainingShips(board) {
+  const placed = new Set(board.ships.map((s) => s.name));
   for (const def of SHIP_DEFS) {
-    let placed = false;
-    for (let guard = 0; guard < 10000 && !placed; guard++) {
-      const horiz = Math.random() < 0.5;
-      const r = Math.floor(Math.random() * BOARD_SIZE);
-      const c = Math.floor(Math.random() * BOARD_SIZE);
-      if (canPlace(board, r, c, def.size, horiz)) {
-        placeShip(board, def.name, r, c, horiz);
-        placed = true;
-      }
-    }
-    if (!placed) throw new Error('Failed to place ' + def.name);
+    if (!placed.has(def.name)) placeRandomly(board, def);
   }
 }
 
@@ -104,7 +112,12 @@ function createGame() {
     winner: null,
     ai: null,
     randomizePlayer() {
-      randomizeShips(player);
+      const placed = new Set(player.ships.map((s) => s.name));
+      if (SHIP_DEFS.every((d) => placed.has(d.name))) {
+        randomizeShips(player);
+      } else {
+        fillRemainingShips(player);
+      }
     },
     randomizeEnemy() {
       randomizeShips(enemy);
@@ -151,6 +164,7 @@ if (typeof module !== 'undefined' && module.exports) {
     canPlace,
     placeShip,
     randomizeShips,
+    fillRemainingShips,
     fire,
     allSunk,
     createGame,
