@@ -40,7 +40,7 @@
   let phase = 'title';
   let playerCity = null;
   let enemyCity = null;
-  let selected = 0;
+  let selected = -1;
   let carried = -1;
   let horiz = true;
   let lastHover = null;
@@ -141,7 +141,7 @@
     } else if (allPlaced()) {
       setupHint.textContent = 'All ships deployed. Press Start Battle, or click a ship to move it.';
     } else {
-      setupHint.textContent = 'Select a ship below, then click your board to place it.';
+      setupHint.textContent = 'Select a ship below to place it, or click a deployed ship to move it.';
     }
     startBtn.disabled = !allPlaced();
   }
@@ -256,13 +256,25 @@
   function onPlayerCellClick(r, c) {
     if (phase !== 'setup') return;
     const existing = shipAt(game.player, r, c);
-    if (existing) {
-      saySetup("Can't place here — overlaps your " + existing.name);
-      return;
-    }
     const def = selectedDef();
     if (!def) {
-      saySetup('Select a ship below to place or move.');
+      if (existing) {
+        const idx = SHIP_DEFS.findIndex((d) => d.name === existing.name);
+        removeShip(existing.name);
+        carried = idx;
+        selected = idx;
+        horiz = existing.horiz;
+        saySetup('');
+      } else {
+        saySetup('Select a ship below to place it, or click a deployed ship to move it.');
+      }
+      renderSetup();
+      renderBoards();
+      previewLast();
+      return;
+    }
+    if (existing) {
+      saySetup("Can't place here — overlaps your " + existing.name);
       return;
     }
     try {
@@ -271,8 +283,8 @@
       saySetup("Can't place " + def.name + ' here');
       return;
     }
-    if (carried === selected) carried = -1;
-    selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
+    carried = -1;
+    selected = -1;
     saySetup('');
     renderSetup();
     renderBoards();
@@ -365,7 +377,7 @@
   function reset() {
     game = createGame();
     phase = 'setup';
-    selected = 0;
+    selected = -1;
     carried = -1;
     horiz = true;
     lastHover = null;
@@ -417,7 +429,7 @@
     if (phase !== 'setup') return;
     game.randomizePlayer();
     carried = -1;
-    selected = SHIP_DEFS.findIndex((d) => !placedNames().has(d.name));
+    selected = -1;
     saySetup('');
     renderSetup();
     renderBoards();
