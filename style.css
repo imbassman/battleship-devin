@@ -235,7 +235,7 @@ h2 {
 
 .board-wrap {
   position: relative;
-  padding: 44px;
+  padding: 56px;
 }
 
 .landmarks {
@@ -528,12 +528,22 @@ button:disabled {
   margin: 0;
 }
 
-.mayor-letter .letter-city {
+.mayor-letter .letter-headline {
   font-family: var(--mono);
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   letter-spacing: 2px;
+  line-height: 1.3;
+  margin: 10px 0 4px;
+}
+
+.mayor-letter .letter-headline.win {
   color: var(--acc-bright);
-  margin: 4px 0 2px;
+  text-shadow: 0 0 14px rgba(70, 209, 127, 0.5);
+}
+
+.mayor-letter .letter-headline.lose {
+  color: #ff5d4a;
+  text-shadow: 0 0 14px rgba(255, 93, 74, 0.4);
 }
 
 .mayor-letter .letter-rule {

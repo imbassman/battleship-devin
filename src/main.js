@@ -22,7 +22,7 @@
   const enemyBoardTitle = document.getElementById('enemy-board-title');
   const toastEl = document.getElementById('toast');
   const gameoverScreen = document.getElementById('gameover-screen');
-  const mayorCityEl = document.getElementById('mayor-city');
+  const mayorHeadlineEl = document.getElementById('mayor-headline');
   const mayorBodyEl = document.getElementById('mayor-body');
   const playAgainBtn = document.getElementById('play-again-btn');
   const chooseSfBtn = document.getElementById('choose-sf');
@@ -182,12 +182,15 @@
   function showGameOver() {
     const win = game.winner === 'player';
     const city = CITIES[playerCity].defense;
-    mayorCityEl.textContent = city.toUpperCase();
+    mayorHeadlineEl.textContent = win
+      ? 'VICTORY — ' + city.toUpperCase() + ' IS SAFE'
+      : 'DEFEAT — ' + city.toUpperCase() + ' HAS FALLEN';
+    mayorHeadlineEl.className = 'letter-headline ' + (win ? 'win' : 'lose');
     mayorBodyEl.textContent = win
-      ? 'Dear Defender — on behalf of the citizens of ' + city +
-        ', thank you for holding the harbor. Every enemy vessel that rests on the seabed is a morning our skyline gets to keep. The Office of the Mayor salutes you.'
-      : 'Dear Defender — the harbor approaches of ' + city +
-        ' have fallen tonight, and for that we are deeply sorry. Your crews fought with honor, and the city stands because of people like you. The Office of the Mayor thanks you for your service.';
+      ? 'To the people of ' + city +
+        ': our harbor stands, our skyline stands, and our way of life stands — because you stood watch tonight. Every enemy vessel resting on the seabed is a morning this city gets to keep. The Office of the Mayor thanks you, Defender, and invites you to a celebration at dawn.'
+      : 'To the people of ' + city +
+        ': tonight the harbor was lost. We grieve with you, Defender, and we thank you for fighting anyway. The city will rise again — and we will be ready next time.';
     gameoverScreen.classList.remove('hidden');
   }
 
@@ -368,6 +371,7 @@
     lastHover = null;
     inputLocked = false;
     saySetup('');
+    startScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
     battleScreen.classList.add('hidden');
     gameoverScreen.classList.add('hidden');
@@ -377,11 +381,21 @@
     clearPreview();
   }
 
+  function toTitle() {
+    reset();
+    playerCity = null;
+    enemyCity = null;
+    paintLandmarks();
+    setupScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+    phase = 'title';
+  }
+
   function requestRestart() {
     if (phase === 'battle' && !game.over) {
       modal.classList.remove('hidden');
     } else {
-      reset();
+      toTitle();
     }
   }
 
@@ -395,10 +409,7 @@
   chooseSfBtn.addEventListener('click', () => chooseCity('sf'));
   chooseNycBtn.addEventListener('click', () => chooseCity('nyc'));
 
-  playAgainBtn.addEventListener('click', () => {
-    gameoverScreen.classList.add('hidden');
-    reset();
-  });
+  playAgainBtn.addEventListener('click', toTitle);
 
   rotateBtn.addEventListener('click', rotate);
 
@@ -421,7 +432,7 @@
 
   confirmYes.addEventListener('click', () => {
     modal.classList.add('hidden');
-    reset();
+    toTitle();
   });
 
   confirmNo.addEventListener('click', () => modal.classList.add('hidden'));
@@ -443,6 +454,12 @@
       pCell.addEventListener('mouseleave', clearPreview);
     }
   }
+
+  startScreen.classList.remove('hidden');
+  setupScreen.classList.add('hidden');
+  battleScreen.classList.add('hidden');
+  gameoverScreen.classList.add('hidden');
+  modal.classList.add('hidden');
 
   renderSetup();
   renderBoards();

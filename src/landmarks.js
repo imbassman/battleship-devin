@@ -1,6 +1,9 @@
 // Landmark silhouettes drawn around each harbor board.
-// Coordinates are in a 0-120 viewBox; the 10x10 grid occupies roughly
-// 15-105, leaving a margin ring for the shoreline landmarks.
+// Coordinates are in a 0-120 viewBox. The board-wrap has 56px of padding
+// around a fixed 297px board, so the grid always occupies roughly
+// 16.4-103.6 in viewBox units. Every landmark below stays inside the
+// margin bands (x<=16, x>=104, y<=16, y>=104, or the corner L-shapes)
+// so no silhouette can overlap a grid cell at any window size.
 (function () {
   const INK =
     'fill="#0d2018" fill-opacity="0.55" stroke="#46d17f" stroke-opacity="0.85" stroke-width="0.7"';
@@ -30,66 +33,42 @@
   function hBridge(x1, y, x2, towerXs, h) {
     let s =
       '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y +
-      '" ' + LINE + ' stroke-width="1.1"/>';
-    for (const tx of towerXs) s += R(tx - 1.3, y - h, 2.6, h);
+      '" ' + LINE + ' stroke-width="1.4"/>';
+    for (const tx of towerXs) s += R(tx - 1.6, y - h, 3.2, h);
     const pts = [[x1, y]].concat(towerXs.map((t) => [t, y - h])).concat([[x2, y]]);
     for (let i = 0; i + 1 < pts.length; i++) {
-      s += cable(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], h * 0.5);
-    }
-    return s;
-  }
-  // Vertical suspension bridge: deck at x from y1 to y2, towers at towerYs.
-  function vBridge(x, y1, y2, towerYs, h) {
-    let s =
-      '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 +
-      '" ' + LINE + ' stroke-width="1.1"/>';
-    for (const ty of towerYs) s += R(x - h / 2, ty - 1.3, h, 2.6);
-    const pts = [[x, y1]].concat(towerYs.map((t) => [x + h, t])).concat([[x, y2]]);
-    for (let i = 0; i + 1 < pts.length; i++) {
-      s += cable(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], h * 0.5);
+      s += cable(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], h * 0.45);
+      s += cable(pts[i][0], pts[i][1] + 1.2, pts[i + 1][0], pts[i + 1][1] + 1.2, h * 0.45);
     }
     return s;
   }
 
   function sf() {
     return [
-      // Golden Gate Bridge — northwest approach, top band
-      hBridge(0, 13, 52, [15, 33], 9),
-      // Coit Tower — Telegraph Hill, top-right corner
-      R(99, 4, 4, 10) + P('M97.5 4 Q101 1 104.5 4 L104.5 4 L99 4 Z') +
-        '<line x1="101" y1="1" x2="101" y2="-1" ' + LINE + ' stroke-width="0.6"/>',
-      // Bay Bridge — eastern span, right band
-      vBridge(109, 12, 92, [32, 58], 9),
-      // Alcatraz — rock in the bay, lower middle-right
-      P('M58 110 Q64 106 70 110 L70 113 L58 113 Z') + R(61, 103, 5, 6) +
-        '<circle cx="68" cy="105" r="0.9" ' + LINE + '/>',
-      // Salesforce Tower — downtown skyline, bottom-right
-      G('76,114 84,114 82.6,84 77.4,84'),
-      // Transamerica Pyramid — bottom-right corner
-      G('86,114 99,114 92.5,72') +
-        '<line x1="92.5" y1="72" x2="92.5" y2="68" ' + LINE + ' stroke-width="0.7"/>',
+      // Golden Gate Bridge — along the top edge, two towers and cables
+      hBridge(0, 11, 62, [20, 44], 8),
+      // Transamerica Pyramid — bottom-right corner, apex up
+      G('97,119 119,119 111,93') +
+        '<line x1="111" y1="93" x2="111" y2="87" ' + LINE + ' stroke-width="0.8"/>',
+      // Salesforce Tower — bottom-left corner, stepped taper rising into left band
+      G('6,119 26,119 15,105 15,90 6,90') +
+        '<line x1="11" y1="90" x2="11" y2="85" ' + LINE + ' stroke-width="0.7"/>',
     ].join('');
   }
 
   function nyc() {
     return [
-      // Statue of Liberty — southwest harbor entrance, bottom-left
-      R(7, 105, 10, 10) +
-        G('10,105 15,105 13.6,80 11.4,80') +
-        C(12.5, 77, 1.6) +
-        '<path d="M12.5 79 L18 68" ' + LINE + ' stroke-width="0.9"/>' +
-        C(18.5, 66.5, 1.1),
-      // Brooklyn Bridge — south shore, bottom band
-      hBridge(30, 112, 80, [46, 62], 8),
-      // Empire State Building — midtown, right band
-      R(91, 106, 9, 9) + R(92.5, 97, 6, 9) + R(94, 91, 3, 6) +
-        '<line x1="95.5" y1="91" x2="95.5" y2="86" ' + LINE + ' stroke-width="0.7"/>',
-      // Chrysler Building — beside it, lower right
-      R(79, 102, 6, 13) + R(80, 97, 4, 5) + R(81, 93, 2, 4) +
-        '<line x1="82" y1="93" x2="82" y2="88" ' + LINE + ' stroke-width="0.7"/>',
-      // One World Trade Center — lower Manhattan, far right
-      G('104,114 114,114 111.5,46 106.5,46') +
-        '<line x1="109" y1="46" x2="109" y2="38" ' + LINE + ' stroke-width="0.9"/>',
+      // Statue of Liberty — bottom-left corner, figure rising into left band
+      R(3, 107, 14, 12) +
+        G('5,107 15,107 13.5,84 6.5,84') +
+        C(10, 80, 2) +
+        '<path d="M11 87 L14.5 79" ' + LINE + ' stroke-width="1"/>' +
+        C(14.5, 77, 1),
+      // Empire State Building — right band, three stepped tiers + antenna
+      R(106, 104, 13, 15) + R(108, 94, 10, 10) + R(110, 86, 6, 8) +
+        '<line x1="113" y1="86" x2="113" y2="78" ' + LINE + ' stroke-width="0.8"/>',
+      // Brooklyn Bridge — along the bottom edge, two towers and cables
+      hBridge(30, 113, 88, [46, 66], 7),
     ].join('');
   }
 
