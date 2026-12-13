@@ -7,9 +7,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="radar-sweep" aria-hidden="true"></div>
+
+  <div id="start-screen">
+    <div class="start-panel">
+      <p class="kicker">NAVAL COMMAND // HARBOR DEFENSE</p>
+      <h1>CHOOSE YOUR HARBOR</h1>
+      <p class="start-sub">An enemy fleet is inbound. Select the harbor you will defend — the AI takes the other.</p>
+      <div class="city-choices">
+        <button id="choose-sf" class="city-btn" type="button">
+          <span class="city-name">SAN FRANCISCO BAY</span>
+          <span class="city-sub">Defend the Golden Gate approaches</span>
+        </button>
+        <button id="choose-nyc" class="city-btn" type="button">
+          <span class="city-name">NEW YORK HARBOR</span>
+          <span class="city-sub">Defend the Atlantic approaches</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <h1>Harbor Defense</h1>
 
-  <div id="setup-screen">
+  <div id="setup-screen" class="hidden">
     <div id="setup-panel">
       <h2>Deploy Your Fleet</h2>
       <p id="setup-hint"></p>
@@ -18,9 +38,12 @@
     </div>
 
     <div class="board-area">
-      <h2>Your Fleet</h2>
-      <div id="setup-board-slot">
-        <div id="player-board" class="board"></div>
+      <h2 id="setup-board-title">Your Fleet</h2>
+      <div class="board-wrap">
+        <svg class="landmarks" data-side="player" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="setup-board-slot">
+          <div id="player-board" class="board"></div>
+        </div>
       </div>
     </div>
 
@@ -40,17 +63,35 @@
 
     <div id="boards">
       <section>
-        <h2>Your Fleet</h2>
-        <div id="battle-player-slot"></div>
+        <h2 id="player-board-title"></h2>
+        <div class="board-wrap">
+          <svg class="landmarks" data-side="player" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="battle-player-slot"></div>
+        </div>
       </section>
       <section>
-        <h2>Enemy Waters</h2>
-        <div id="enemy-board" class="board"></div>
+        <h2 id="enemy-board-title"></h2>
+        <div class="board-wrap">
+          <svg class="landmarks" data-side="enemy" viewBox="0 0 120 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="enemy-board" class="board"></div>
+        </div>
       </section>
     </div>
 
     <div id="battle-controls">
       <button id="restart-btn" type="button">Restart</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="gameover-screen" class="hidden">
+    <div class="mayor-letter">
+      <p class="letterhead">OFFICE OF THE MAYOR</p>
+      <p class="letter-city" id="mayor-city"></p>
+      <p class="letter-rule">— OFFICIAL COMMUNIQUÉ —</p>
+      <p id="mayor-body"></p>
+      <button id="play-again-btn" type="button">Play again</button>
     </div>
   </div>
 
@@ -64,6 +105,7 @@
 
   <script src="src/game.js"></script>
   <script src="src/ai.js"></script>
+  <script src="src/landmarks.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>

@@ -7,11 +7,13 @@ Plain HTML/CSS/JavaScript, no frameworks, no build step. Game logic in its own m
 - 10x10 grid per side. Ships: Carrier (5), Battleship (4), Cruiser (3), Submarine (3), Destroyer (2).
 - Ships placed horizontally or vertically, no overlaps, fully on the board.
 - One shot per turn, alternating. Player goes first. Can't fire at the same cell twice.
-- Announce "You sunk my [ship]" when a ship sinks. Game ends when all of one side's ships are sunk.
+- Ship sink announcements and win/lose are handled by the UI (see Theme); the game logic reports `hit` / `miss` / `sunk` per shot.
 
 ## Setup
+- On launch, a start screen asks the player to choose a harbor: San Francisco Bay or New York Harbor. The AI defends the other.
 - Player places ships manually (click to place, button or R key to rotate), or clicks "Randomize" to auto-place.
 - AI places its ships randomly.
+- Boards are labeled with city names: the player's board shows their harbor, the enemy board shows the AI's.
 
 ## AI
 Hunt/target:
@@ -19,12 +21,18 @@ Hunt/target:
 - Target: after a hit, try the 4 neighbors. After 2 hits in a line, continue along that line (both directions) until the ship sinks, then return to hunt.
 - Never fires at a cell twice or off the board.
 
-## Theme (Phase 2)
-- Military radar/command-center look.
-- Player picks a side: defend the San Francisco Bay or the New York Harbor. AI defends the other.
-- The grid is all water. Landmarks are drawn as simple silhouettes around the board's border, roughly where they'd sit geographically (SF: Golden Gate Bridge, Bay Bridge, Alcatraz, Transamerica Pyramid, Salesforce Tower, Coit Tower. NYC: Statue of Liberty, Brooklyn Bridge, One World Trade Center, Empire State Building, Chrysler Building).
-- Hit: small fire on the ship cell. Sunk: the ship's cells start smoking as it goes under. Miss: splash/explosion in the water.
-- Win/lose: message from "Office of the Mayor" of the defended city thanking the player (or consoling on a loss). No real names.
+## Theme (Phase 2 — implemented)
+- Military radar/command-center look: dark green-black background, green accents, monospace type for headers, buttons, and the status banner, plus a slow radar-sweep gradient overlay.
+- Landmark silhouettes (inline SVG, no external images) are drawn around each board's border, roughly where they'd sit geographically. The 10x10 grids themselves remain all water.
+  - SF: Golden Gate Bridge, Bay Bridge, Alcatraz, Transamerica Pyramid, Salesforce Tower, Coit Tower.
+  - NYC: Statue of Liberty, Brooklyn Bridge, One World Trade Center, Empire State Building, Chrysler Building.
+- Shot feedback:
+  - Hit: solid-color cell with a small animated fire.
+  - Sunk: the ship's cells turn dark and emit animated smoke.
+  - Miss: brief splash ring in the water, then a gray ✕ marker.
+- Status banner (monospace) shows whose turn it is plus shot counts for both sides.
+- Sink announcements: themed toast, "HARBOR COMMAND: Enemy [ship] destroyed." / "HARBOR COMMAND: Our [ship] has been sunk.", fading after ~2s.
+- Win/lose: full-screen letter from the "Office of the Mayor" of the defended city — thanks on a win, condolences on a loss. No real names. Includes a "Play again" button that returns to setup with the same harbor choice.
 - Restart: in-game confirm pop-up ("Are you sure you want to give up?"), no browser alerts.
 
 ## Testing

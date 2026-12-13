@@ -1,6 +1,7 @@
 (function () {
   const playerBoardEl = document.getElementById('player-board');
   const enemyBoardEl = document.getElementById('enemy-board');
+  const startScreen = document.getElementById('start-screen');
   const setupScreen = document.getElementById('setup-screen');
   const battleScreen = document.getElementById('battle-screen');
   const setupBoardSlot = document.getElementById('setup-board-slot');
@@ -16,12 +17,29 @@
   const resetBtn = document.getElementById('reset-btn');
   const startBtn = document.getElementById('start-btn');
   const restartBtn = document.getElementById('restart-btn');
+  const setupBoardTitle = document.getElementById('setup-board-title');
+  const playerBoardTitle = document.getElementById('player-board-title');
+  const enemyBoardTitle = document.getElementById('enemy-board-title');
+  const toastEl = document.getElementById('toast');
+  const gameoverScreen = document.getElementById('gameover-screen');
+  const mayorCityEl = document.getElementById('mayor-city');
+  const mayorBodyEl = document.getElementById('mayor-body');
+  const playAgainBtn = document.getElementById('play-again-btn');
+  const chooseSfBtn = document.getElementById('choose-sf');
+  const chooseNycBtn = document.getElementById('choose-nyc');
   const modal = document.getElementById('confirm-modal');
   const confirmYes = document.getElementById('confirm-yes');
   const confirmNo = document.getElementById('confirm-no');
 
+  const CITIES = {
+    sf: { harbor: 'San Francisco Bay', defense: 'San Francisco' },
+    nyc: { harbor: 'New York Harbor', defense: 'New York' },
+  };
+
   let game = createGame();
-  let phase = 'setup';
+  let phase = 'title';
+  let playerCity = null;
+  let enemyCity = null;
   let selected = 0;
   let carried = -1;
   let horiz = true;
@@ -130,6 +148,51 @@
 
   function saySetup(text) {
     setupMessageEl.textContent = text || '';
+  }
+
+  function paintLandmarks() {
+    document.querySelectorAll('.landmarks').forEach((svg) => {
+      const cityKey = svg.dataset.side === 'player' ? playerCity : enemyCity;
+      const art = cityKey && window.HARBOR_LANDMARKS ? HARBOR_LANDMARKS[cityKey] : '';
+      svg.innerHTML = art || '';
+    });
+  }
+
+  function chooseCity(key) {
+    playerCity = key;
+    enemyCity = key === 'sf' ? 'nyc' : 'sf';
+    setupBoardTitle.textContent = 'Your Fleet — ' + CITIES[playerCity].harbor;
+    playerBoardTitle.textContent = CITIES[playerCity].harbor + ' — You';
+    enemyBoardTitle.textContent = CITIES[enemyCity].harbor + ' — Enemy';
+    paintLandmarks();
+    phase = 'setup';
+    startScreen.classList.add('hidden');
+    setupScreen.classList.remove('hidden');
+    renderSetup();
+    renderBoards();
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('show');
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+  }
+
+  function showGameOver() {
+    const win = game.winner === 'player';
+    const city = CITIES[playerCity].defense;
+    mayorCityEl.textContent = city.toUpperCase();
+    mayorBodyEl.textContent = win
+      ? 'Dear Defender — on behalf of the citizens of ' + city +
+        ', thank you for holding the harbor. Every enemy vessel that rests on the seabed is a morning our skyline gets to keep. The Office of the Mayor salutes you.'
+      : 'Dear Defender — the harbor approaches of ' + city +
+        ' have fallen tonight, and for that we are deeply sorry. Your crews fought with honor, and the city stands because of people like you. The Office of the Mayor thanks you for your service.';
+    gameoverScreen.classList.remove('hidden');
+  }
+
+  function maybeGameOver() {
+    if (phase === 'battle' && game.over) setTimeout(showGameOver, 900);
   }
 
   function updateStatus() {
@@ -248,7 +311,11 @@
     } catch (e) {
       return;
     }
+    if (res.result === 'sunk') {
+      toast('HARBOR COMMAND: Enemy ' + res.ship.name + ' destroyed.');
+    }
     renderBoards();
+    maybeGameOver();
     if (!game.over) setTimeout(aiTurn, 500);
   }
 
@@ -264,7 +331,11 @@
       statusMainEl.className = 'lose';
       return;
     }
+    if (res.result === 'sunk') {
+      toast('HARBOR COMMAND: Our ' + res.ship.name + ' has been sunk.');
+    }
     renderBoards();
+    maybeGameOver();
     inputLocked = true;
     updateStatus();
     setTimeout(() => {
@@ -299,6 +370,7 @@
     saySetup('');
     setupScreen.classList.remove('hidden');
     battleScreen.classList.add('hidden');
+    gameoverScreen.classList.add('hidden');
     setupBoardSlot.appendChild(playerBoardEl);
     renderSetup();
     renderBoards();
@@ -319,6 +391,14 @@
     renderSetup();
     previewLast();
   }
+
+  chooseSfBtn.addEventListener('click', () => chooseCity('sf'));
+  chooseNycBtn.addEventListener('click', () => chooseCity('nyc'));
+
+  playAgainBtn.addEventListener('click', () => {
+    gameoverScreen.classList.add('hidden');
+    reset();
+  });
 
   rotateBtn.addEventListener('click', rotate);
 
