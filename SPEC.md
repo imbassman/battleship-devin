@@ -23,9 +23,9 @@ Hunt/target:
 
 ## Theme (Phase 2 — implemented)
 - Military radar/command-center look: dark green-black background, green accents, monospace type for headers, buttons, and the status banner, plus a slow radar-sweep gradient overlay.
-- Landmark silhouettes (inline SVG, no external images) are drawn around each board's border, roughly where they'd sit geographically. Three per city, kept inside the padding margin so they never overlap grid cells. The 10x10 grids themselves remain all water.
-  - SF: Golden Gate Bridge, Transamerica Pyramid, Salesforce Tower.
-  - NYC: Statue of Liberty, Empire State Building, Brooklyn Bridge.
+- One detailed landmark banner (inline SVG, no external images) sits above each board, centered and wider than the grid. The 10x10 grids themselves remain all water.
+  - SF: Golden Gate Bridge — Art Deco towers, main cables, suspender lines, road deck and stiffening truss, in International Orange.
+  - NYC: Statue of Liberty — crown rays, raised torch with flame, tablet, robe folds and pedestal, in copper-patina green.
 - Shot feedback:
   - Hit: solid-color cell with a small animated fire.
   - Sunk: the ship's cells turn dark and emit animated smoke.
