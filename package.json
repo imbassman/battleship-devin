@@ -1,0 +1,10 @@
+{
+  "name": "battleship-devin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harbor Defense - Battleship vs AI",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  }
+}
