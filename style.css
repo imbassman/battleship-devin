@@ -192,6 +192,12 @@ h2 {
   font-weight: bold;
 }
 
+#status-score {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: #8fb3d9;
+}
+
 #status-history {
   margin-top: 4px;
   font-size: 0.85rem;

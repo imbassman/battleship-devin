@@ -10,6 +10,7 @@
   const setupHint = document.getElementById('setup-hint');
   const setupMessageEl = document.getElementById('setup-message');
   const statusMainEl = document.getElementById('status-main');
+  const statusScoreEl = document.getElementById('status-score');
   const statusHistoryEl = document.getElementById('status-history');
   const rotateBtn = document.getElementById('rotate-btn');
   const randomizeBtn = document.getElementById('randomize-btn');
@@ -26,6 +27,7 @@
   let carried = -1;
   let horiz = true;
   let lastHover = null;
+  let inputLocked = false;
   const history = [];
 
   function placedNames() {
@@ -143,12 +145,15 @@
         cls = game.winner === 'player' ? 'win' : 'lose';
       } else {
         main =
-          game.turn === 'player'
+          game.turn === 'player' && !inputLocked
             ? 'Your turn — fire on Enemy Waters'
             : 'Enemy turn…';
       }
+      statusScoreEl.textContent =
+        'You: ' + game.enemy.shots.size + ' shots | Enemy: ' + game.player.shots.size + ' shots';
     } else {
       main = 'Deploy your fleet';
+      statusScoreEl.textContent = '';
     }
     statusMainEl.textContent = main;
     statusMainEl.className = cls;
@@ -254,7 +259,7 @@
   }
 
   function onEnemyCellClick(r, c) {
-    if (phase !== 'battle' || game.over || game.turn !== 'player') return;
+    if (phase !== 'battle' || game.over || inputLocked || game.turn !== 'player') return;
     if (game.enemy.shots.has(key(r, c))) return;
     let res;
     try {
@@ -270,7 +275,7 @@
   }
 
   function aiTurn() {
-    if (game.over) return;
+    if (phase !== 'battle' || game.over) return;
     let res;
     try {
       res = game.aiFire();
@@ -290,8 +295,16 @@
           : 'Defeat. Your fleet has been destroyed.',
         game.winner === 'player' ? 'win' : 'lose'
       );
+      renderBoards();
+      return;
     }
     renderBoards();
+    inputLocked = true;
+    updateStatus();
+    setTimeout(() => {
+      inputLocked = false;
+      updateStatus();
+    }, 500);
   }
 
   function startBattle() {
@@ -317,6 +330,7 @@
     carried = -1;
     horiz = true;
     lastHover = null;
+    inputLocked = false;
     clearLog();
     saySetup('');
     setupScreen.classList.remove('hidden');

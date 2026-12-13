@@ -141,6 +141,16 @@ test('game alternates turns and player wins by sinking all enemy ships', () => {
   assert.equal(game.winner, 'player');
 });
 
+test('shots fired out of turn are rejected', () => {
+  const game = freshGame();
+  game.playerFire(0, 0);
+  assert.equal(game.turn, 'ai');
+  assert.throws(() => game.playerFire(1, 1), /Not player turn/);
+  game.aiFire();
+  assert.equal(game.turn, 'player');
+  assert.throws(() => game.aiFire(), /Not AI turn/);
+});
+
 test('game detects AI win when player fleet is sunk', () => {
   const game = freshGame();
   let guard = 0;
