@@ -1,0 +1,156 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  BOARD_SIZE,
+  SHIP_DEFS,
+  createBoard,
+  canPlace,
+  placeShip,
+  randomizeShips,
+  fire,
+  allSunk,
+  createGame,
+} = require('../src/game.js');
+const { createAI } = require('../src/ai.js');
+
+function freshGame() {
+  const game = createGame();
+  game.randomizePlayer();
+  game.randomizeEnemy();
+  game.setupAI();
+  return game;
+}
+
+test('placeShip places a ship with correct cells', () => {
+  const board = createBoard();
+  const ship = placeShip(board, 'Destroyer', 2, 3, true);
+  assert.equal(ship.name, 'Destroyer');
+  assert.equal(ship.size, 2);
+  assert.deepEqual(ship.cells, [[2, 3], [2, 4]]);
+
+  const sub = placeShip(board, 'Submarine', 5, 1, false);
+  assert.deepEqual(sub.cells, [[5, 1], [6, 1], [7, 1]]);
+});
+
+test('placeShip rejects out-of-bounds placements', () => {
+  const board = createBoard();
+  assert.throws(() => placeShip(board, 'Carrier', 0, 6, true), /Cannot place/);
+  assert.throws(() => placeShip(board, 'Battleship', 7, 0, false), /Cannot place/);
+  assert.throws(() => placeShip(board, 'Carrier', -1, 0, true), /Cannot place/);
+});
+
+test('placeShip rejects overlapping ships', () => {
+  const board = createBoard();
+  placeShip(board, 'Destroyer', 0, 0, true);
+  assert.throws(() => placeShip(board, 'Cruiser', 0, 1, false), /Cannot place/);
+  assert.throws(() => placeShip(board, 'Cruiser', 0, 0, true), /Cannot place/);
+});
+
+test('placeShip rejects unknown ship and bad input', () => {
+  const board = createBoard();
+  assert.throws(() => placeShip(board, 'CarrierX', 0, 0, true), /Unknown ship/);
+  assert.throws(() => placeShip(board, 'Carrier', 0, 0, 'yes'), /Orientation/);
+  assert.throws(() => placeShip(board, 'Carrier', 0.5, 0, true), /coordinates/i);
+});
+
+test('canPlace reports validity without mutating', () => {
+  const board = createBoard();
+  placeShip(board, 'Destroyer', 4, 4, true);
+  assert.equal(canPlace(board, 4, 4, 2, true), false);
+  assert.equal(canPlace(board, 5, 0, 3, true), true);
+  assert.equal(canPlace(board, 9, 8, 2, false), false);
+});
+
+test('randomizeShips places all ships without overlap', () => {
+  const board = createBoard();
+  randomizeShips(board);
+  assert.equal(board.ships.length, SHIP_DEFS.length);
+  const seen = new Set();
+  for (const s of board.ships) {
+    assert.equal(s.hits.size, 0);
+    for (const [r, c] of s.cells) {
+      assert.ok(r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE);
+      const k = r + ',' + c;
+      assert.ok(!seen.has(k), 'overlap at ' + k);
+      seen.add(k);
+    }
+  }
+});
+
+test('fire returns miss on water and hit on ship', () => {
+  const board = createBoard();
+  placeShip(board, 'Destroyer', 0, 0, true); // cells (0,0),(0,1)
+  assert.equal(fire(board, 5, 5).result, 'miss');
+  assert.equal(fire(board, 0, 0).result, 'hit');
+});
+
+test('fire rejects duplicate and out-of-bounds shots', () => {
+  const board = createBoard();
+  placeShip(board, 'Destroyer', 0, 0, true);
+  fire(board, 3, 3);
+  assert.throws(() => fire(board, 3, 3), /already fired/);
+  assert.throws(() => fire(board, -1, 0), /out of bounds/);
+  assert.throws(() => fire(board, 10, 0), /out of bounds/);
+});
+
+test('fire reports sunk only when all ship cells hit', () => {
+  const board = createBoard();
+  const ship = placeShip(board, 'Destroyer', 1, 1, false); // (1,1),(2,1)
+  assert.equal(fire(board, 1, 1).result, 'hit');
+  const res = fire(board, 2, 1);
+  assert.equal(res.result, 'sunk');
+  assert.equal(res.ship, ship);
+  assert.equal(ship.hits.size, 2);
+});
+
+test('allSunk detects fleet destruction', () => {
+  const board = createBoard();
+  assert.equal(allSunk(board), false);
+  placeShip(board, 'Destroyer', 0, 0, true);
+  fire(board, 0, 0);
+  assert.equal(allSunk(board), false);
+  fire(board, 0, 1);
+  assert.equal(allSunk(board), true);
+});
+
+test('game alternates turns and player wins by sinking all enemy ships', () => {
+  const game = createGame();
+  game.randomizePlayer();
+  game.randomizeEnemy();
+  game.setupAI();
+
+  assert.equal(game.turn, 'player');
+  const firstCell = game.enemy.ships[0].cells[0];
+  const res = game.playerFire(firstCell[0], firstCell[1]);
+  assert.ok(['hit', 'miss', 'sunk'].includes(res.result));
+  assert.equal(game.turn, 'ai');
+
+  // Sink every enemy ship cell.
+  let guard = 0;
+  while (!game.over && guard++ < 200) {
+    if (game.turn === 'player') {
+      const cell = game.enemy.ships
+        .flatMap((s) => s.cells)
+        .find(([r, c]) => !game.enemy.shots.has(r + ',' + c));
+      game.playerFire(cell[0], cell[1]);
+    } else {
+      game.turn = 'player'; // skip AI turns for this test
+    }
+  }
+  assert.equal(game.over, true);
+  assert.equal(game.winner, 'player');
+});
+
+test('game detects AI win when player fleet is sunk', () => {
+  const game = freshGame();
+  for (const ship of game.player.ships) {
+    for (const [r, c] of ship.cells) {
+      if (!game.player.shots.has(r + ',' + c)) fire(game.player, r, c);
+    }
+  }
+  assert.equal(allSunk(game.player), true);
+  game.turn = 'ai';
+  game.aiFire();
+  assert.equal(game.over, true);
+  assert.equal(game.winner, 'ai');
+});
