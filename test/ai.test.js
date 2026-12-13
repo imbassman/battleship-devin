@@ -61,6 +61,21 @@ test('AI follows a line after two collinear hits', () => {
   assert.ok(ends.includes(second[1]), `expected continuing line, got ${second}`);
 });
 
+test('AI handles collinear hits from two different ships', () => {
+  const ai = createAI();
+  // Ship A: horizontal hits at (3,3),(3,4). Ship B: vertical hits at (3,6),(4,6).
+  // Row 3 now has hit cols 3,4,6 — not one contiguous line.
+  ai.record(3, 3, { result: 'hit' });
+  ai.record(3, 4, { result: 'hit' });
+  ai.record(3, 6, { result: 'hit' });
+  ai.record(4, 6, { result: 'hit' });
+  const valid = new Set(['3,2', '3,5', '2,6', '5,6']);
+  for (let i = 0; i < 50; i++) {
+    const [r, c] = ai.chooseShot();
+    assert.ok(valid.has(r + ',' + c), `shot ${r},${c} outside valid targets`);
+  }
+});
+
 test('AI returns to hunt after sinking a ship', () => {
   const ai = createAI();
   ai.record(3, 3, { result: 'hit' });

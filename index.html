@@ -9,30 +9,46 @@
 <body>
   <h1>Harbor Defense</h1>
 
-  <div id="setup-panel">
-    <h2>Deploy Your Fleet</h2>
-    <p id="setup-hint">Click a cell on your board to place the highlighted ship. Press R or the Rotate button to change orientation.</p>
-    <ul id="ship-list"></ul>
-  </div>
+  <div id="setup-screen">
+    <div id="setup-panel">
+      <h2>Deploy Your Fleet</h2>
+      <p id="setup-hint"></p>
+      <ul id="ship-list"></ul>
+      <div id="setup-message"></div>
+    </div>
 
-  <div id="boards">
-    <section>
+    <div class="board-area">
       <h2>Your Fleet</h2>
-      <div id="player-board" class="board"></div>
-    </section>
-    <section>
-      <h2>Enemy Waters</h2>
-      <div id="enemy-board" class="board"></div>
-    </section>
+      <div id="setup-board-slot">
+        <div id="player-board" class="board"></div>
+      </div>
+    </div>
+
+    <div id="setup-controls">
+      <button id="rotate-btn" type="button">Rotate (R)</button>
+      <button id="randomize-btn" type="button">Randomize</button>
+      <button id="reset-btn" type="button">Reset Board</button>
+      <button id="start-btn" type="button" disabled>Start Battle</button>
+    </div>
   </div>
 
-  <div id="message"></div>
+  <div id="battle-screen" class="hidden">
+    <div id="boards">
+      <section>
+        <h2>Your Fleet</h2>
+        <div id="battle-player-slot"></div>
+      </section>
+      <section>
+        <h2>Enemy Waters</h2>
+        <div id="enemy-board" class="board"></div>
+      </section>
+    </div>
 
-  <div id="controls">
-    <button id="rotate-btn" type="button">Rotate (R)</button>
-    <button id="randomize-btn" type="button">Randomize</button>
-    <button id="start-btn" type="button" disabled>Start Battle</button>
-    <button id="restart-btn" type="button">Restart</button>
+    <div id="message"></div>
+
+    <div id="battle-controls">
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
   </div>
 
   <div id="confirm-modal" class="hidden">

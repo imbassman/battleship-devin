@@ -143,14 +143,11 @@ test('game alternates turns and player wins by sinking all enemy ships', () => {
 
 test('game detects AI win when player fleet is sunk', () => {
   const game = freshGame();
-  for (const ship of game.player.ships) {
-    for (const [r, c] of ship.cells) {
-      if (!game.player.shots.has(r + ',' + c)) fire(game.player, r, c);
-    }
+  let guard = 0;
+  while (!game.over && guard++ < 300) {
+    game.turn = 'ai';
+    game.aiFire();
   }
-  assert.equal(allSunk(game.player), true);
-  game.turn = 'ai';
-  game.aiFire();
   assert.equal(game.over, true);
   assert.equal(game.winner, 'ai');
 });
