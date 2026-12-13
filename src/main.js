@@ -11,7 +11,6 @@
   const setupMessageEl = document.getElementById('setup-message');
   const statusMainEl = document.getElementById('status-main');
   const statusScoreEl = document.getElementById('status-score');
-  const statusHistoryEl = document.getElementById('status-history');
   const rotateBtn = document.getElementById('rotate-btn');
   const randomizeBtn = document.getElementById('randomize-btn');
   const resetBtn = document.getElementById('reset-btn');
@@ -28,7 +27,6 @@
   let horiz = true;
   let lastHover = null;
   let inputLocked = false;
-  const history = [];
 
   function placedNames() {
     return new Set(game.player.ships.map((s) => s.name));
@@ -87,6 +85,7 @@
         eCell.className = 'cell ' + shotState(game.enemy, r, c);
       }
     }
+    updateStatus();
   }
 
   function renderSetup() {
@@ -157,24 +156,6 @@
     }
     statusMainEl.textContent = main;
     statusMainEl.className = cls;
-    statusHistoryEl.innerHTML = '';
-    for (const h of history) {
-      const div = document.createElement('div');
-      div.className = 'history-entry' + (h.cls ? ' ' + h.cls : '');
-      div.textContent = h.text;
-      statusHistoryEl.appendChild(div);
-    }
-  }
-
-  function say(text, cls) {
-    history.push({ text, cls });
-    if (history.length > 3) history.shift();
-    updateStatus();
-  }
-
-  function clearLog() {
-    history.length = 0;
-    updateStatus();
   }
 
   function removeShip(name) {
@@ -267,9 +248,6 @@
     } catch (e) {
       return;
     }
-    if (res.result === 'miss') say('Miss.');
-    else if (res.result === 'hit') say('Hit!');
-    else say('You sunk my ' + res.ship.name + '!');
     renderBoards();
     if (!game.over) setTimeout(aiTurn, 500);
   }
@@ -280,22 +258,10 @@
     try {
       res = game.aiFire();
     } catch (e) {
-      say('AI error: ' + e.message);
       if (!game.over) game.turn = 'player';
       renderBoards();
-      return;
-    }
-    if (res.result === 'miss') say('Enemy missed.');
-    else if (res.result === 'hit') say('Enemy hit your ' + res.ship.name + '.');
-    else say('Enemy sunk your ' + res.ship.name + '!');
-    if (game.over) {
-      say(
-        game.winner === 'player'
-          ? 'Victory! All enemy ships destroyed.'
-          : 'Defeat. Your fleet has been destroyed.',
-        game.winner === 'player' ? 'win' : 'lose'
-      );
-      renderBoards();
+      statusMainEl.textContent = 'AI error: ' + e.message;
+      statusMainEl.className = 'lose';
       return;
     }
     renderBoards();
@@ -318,7 +284,6 @@
     setupScreen.classList.add('hidden');
     battleScreen.classList.remove('hidden');
     battlePlayerSlot.appendChild(playerBoardEl);
-    say('Battle stations! Click a cell in Enemy Waters to fire.');
     renderSetup();
     renderBoards();
   }
@@ -331,7 +296,6 @@
     horiz = true;
     lastHover = null;
     inputLocked = false;
-    clearLog();
     saySetup('');
     setupScreen.classList.remove('hidden');
     battleScreen.classList.add('hidden');

@@ -131,37 +131,24 @@ h2 {
   background: #8f3f3f;
 }
 
-.cell.miss::after,
-.cell.hit::after,
-.cell.sunk::after {
-  content: "✕";
-  display: block;
-  text-align: center;
-  line-height: 28px;
-}
-
 .cell.miss {
   background: #27517e;
 }
 
 .cell.miss::after {
+  content: "✕";
   color: #8fa8c0;
+  display: block;
+  text-align: center;
+  line-height: 28px;
 }
 
 .cell.hit {
   background: #a83c2a;
 }
 
-.cell.hit::after {
-  color: #ffd9d0;
-}
-
 .cell.sunk {
   background: #4a1f18;
-}
-
-.cell.sunk::after {
-  color: #ff8a75;
 }
 
 #enemy-board .cell:not(.miss):not(.hit):not(.sunk) {
@@ -196,25 +183,6 @@ h2 {
   margin-top: 2px;
   font-size: 0.85rem;
   color: #8fb3d9;
-}
-
-#status-history {
-  margin-top: 4px;
-  font-size: 0.85rem;
-  color: #9db4cc;
-  min-height: 1.1em;
-}
-
-#status-history .history-entry + .history-entry {
-  margin-top: 2px;
-}
-
-#status-history .win {
-  color: #7fd18b;
-}
-
-#status-history .lose {
-  color: #ff8a75;
 }
 
 #setup-controls,
