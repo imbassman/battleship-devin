@@ -52,21 +52,6 @@
   let visionOn = false;
   let stats = null;
 
-  function loadRecord() {
-    try {
-      const raw = localStorage.getItem('hd-record');
-      if (raw) {
-        const rec = JSON.parse(raw);
-        if (rec && typeof rec.wins === 'number' && typeof rec.losses === 'number') {
-          return { wins: rec.wins, losses: rec.losses };
-        }
-      }
-    } catch (e) {}
-    return { wins: 0, losses: 0 };
-  }
-
-  let record = loadRecord();
-
   function freshStats() {
     return { shots: 0, hits: 0, streak: 0, bestStreak: 0 };
   }
@@ -80,12 +65,6 @@
     } else {
       stats.streak = 0;
     }
-  }
-
-  function saveRecord() {
-    try {
-      localStorage.setItem('hd-record', JSON.stringify(record));
-    } catch (e) {}
   }
 
   function placedNames() {
@@ -264,17 +243,13 @@
     const acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
     mayorStatsEl.innerHTML =
       '<div class="stat-line">ACCURACY ' + acc + '% (' + s.hits + '/' + s.shots + ' hits)</div>' +
-      '<div class="stat-line">LONGEST HIT STREAK ' + s.bestStreak + '</div>' +
-      '<div class="stat-line record">SERVICE RECORD: ' + record.wins + ' W — ' + record.losses + ' L</div>';
+      '<div class="stat-line">LONGEST HIT STREAK ' + s.bestStreak + '</div>';
     gameoverScreen.classList.remove('hidden');
   }
 
   function maybeGameOver() {
     if (phase === 'battle' && game.over && !game._recorded) {
       game._recorded = true;
-      if (game.winner === 'player') record.wins++;
-      else record.losses++;
-      saveRecord();
       setTimeout(showGameOver, 900);
     }
   }
