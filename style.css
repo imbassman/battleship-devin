@@ -153,6 +153,35 @@ h2 {
   color: var(--dim);
 }
 
+.diff-row {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diff-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-right: 6px;
+}
+
+.diff-btn {
+  padding: 6px 14px;
+  font-size: 0.72rem;
+}
+
+.diff-btn.selected {
+  border-color: var(--acc);
+  color: var(--acc-bright);
+  background: #163521;
+  box-shadow: 0 0 12px rgba(70, 209, 127, 0.25);
+}
+
 /* ---------- Setup ---------- */
 
 #setup-panel {
@@ -267,6 +296,19 @@ h2 {
   background: var(--water);
 }
 
+.heat-cell {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(124, 252, 154, 0.95), rgba(70, 209, 127, 0.55) 70%);
+}
+
+.board.vision-on .heat-cell {
+  opacity: calc(var(--heat, 0) * 0.6);
+}
+
 #setup-screen .cell {
   cursor: pointer;
 }
@@ -376,6 +418,29 @@ h2 {
 
 #enemy-board .cell:not(.miss):not(.hit):not(.sunk) {
   cursor: crosshair;
+}
+
+#boards.shake {
+  animation: board-shake 0.45s ease-in-out;
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-5px, 3px);
+  }
+  40% {
+    transform: translate(4px, -3px);
+  }
+  60% {
+    transform: translate(-3px, -2px);
+  }
+  80% {
+    transform: translate(3px, 2px);
+  }
 }
 
 /* ---------- Status banner ---------- */
@@ -561,6 +626,25 @@ button:disabled {
   line-height: 1.65;
   color: #e4efe6;
   margin: 0 0 28px;
+}
+
+#mayor-stats {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  color: var(--dim);
+  margin: 0 0 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#mayor-stats .stat-line {
+  margin: 4px 0;
+}
+
+#mayor-stats .stat-line.record {
+  color: var(--acc);
+  margin-top: 10px;
 }
 
 #play-again-btn {

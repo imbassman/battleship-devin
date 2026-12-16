@@ -24,6 +24,12 @@
           <span class="city-sub">Defend the Atlantic approaches</span>
         </button>
       </div>
+      <div class="diff-row">
+        <span class="diff-label">DIFFICULTY</span>
+        <button class="diff-btn" data-diff="easy" type="button">EASY</button>
+        <button class="diff-btn selected" data-diff="normal" type="button">NORMAL</button>
+        <button class="diff-btn" data-diff="hard" type="button">HARD</button>
+      </div>
     </div>
   </div>
 
@@ -79,6 +85,8 @@
     </div>
 
     <div id="battle-controls">
+      <button id="vision-btn" type="button" aria-pressed="false">AI Vision: Off</button>
+      <button id="mute-btn" type="button" aria-pressed="false">Sound: On</button>
       <button id="restart-btn" type="button">Restart</button>
     </div>
   </div>
@@ -91,6 +99,7 @@
       <p class="letter-headline" id="mayor-headline"></p>
       <p class="letter-rule">— OFFICIAL COMMUNIQUÉ —</p>
       <p id="mayor-body"></p>
+      <div id="mayor-stats"></div>
       <button id="play-again-btn" type="button">Play again</button>
     </div>
   </div>
@@ -106,6 +115,7 @@
   <script src="src/game.js"></script>
   <script src="src/ai.js"></script>
   <script src="src/landmarks.js"></script>
+  <script src="src/sound.js"></script>
   <script src="src/main.js"></script>
 </body>
 </html>
