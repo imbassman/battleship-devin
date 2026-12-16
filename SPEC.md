@@ -33,7 +33,7 @@ The AI has three difficulty levels, chosen on the harbor select screen:
   - Hit: solid-color cell with a small animated fire.
   - Sunk: the ship's cells turn dark and emit animated smoke.
   - Miss: brief splash ring in the water, then a gray ✕ marker.
-- Status banner (monospace) shows whose turn it is plus shot counts for both sides.
+- Status banner (monospace) shows whose turn it is, plus a transient (~1.5s) green/red result flash for each shot (Miss / Hit! / sunk / enemy equivalents).
 - Sink announcements: themed toast, "HARBOR COMMAND: Enemy [ship] destroyed." / "HARBOR COMMAND: Our [ship] has been sunk.", fading after ~2s.
 - Win/lose: full-screen letter from the "Office of the Mayor" of the defended city with a large headline — "VICTORY — [CITY] IS SAFE" (green) or "DEFEAT — [CITY] HAS FALLEN" (red) — plus clearly worded win/loss copy. No real names. Includes a "Play again" button that returns to the harbor select screen.
 - Restart: in-game confirm pop-up ("Are you sure you want to give up?"), no browser alerts.
@@ -42,7 +42,7 @@ The AI has three difficulty levels, chosen on the harbor select screen:
 - Difficulty select (Easy / Normal / Hard) on the harbor select screen.
 - Sound effects via the Web Audio API (no audio files): sonar ping on every shot, explosion on hit, splash on miss, deeper blast on sink. A mute toggle in the battle controls persists the setting in `localStorage`.
 - Screen shake (short) whenever any ship sinks.
-- Mayor letter now includes end-of-game stats: accuracy %, longest hit streak, total turns, and an all-time win/loss record persisted in `localStorage`.
+- Mayor letter now includes end-of-game stats: accuracy % and longest hit streak.
 
 ## Testing
 Unit tests for the game logic: placement validation, duplicate/out-of-bounds shots, hit/miss/sunk detection, win detection, AI never repeats a cell or fires off-board, AI target mode follows a line. Tests must pass before every PR.

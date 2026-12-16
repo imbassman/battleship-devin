@@ -199,6 +199,7 @@
   }
 
   function showGameOver() {
+    if (phase !== 'battle' || !game.over) return;
     const win = game.winner === 'player';
     const city = CITIES[playerCity].defense;
     mayorHeadlineEl.textContent = win
@@ -411,11 +412,14 @@
     }
     renderBoards();
     maybeGameOver();
-    if (!game.over) setTimeout(aiTurn, 500);
+    if (!game.over) {
+      const g = game;
+      setTimeout(() => aiTurn(g), 500);
+    }
   }
 
-  function aiTurn() {
-    if (phase !== 'battle' || game.over) return;
+  function aiTurn(g) {
+    if (g !== game || phase !== 'battle' || game.over) return;
     let res;
     try {
       res = game.aiFire();
@@ -442,6 +446,7 @@
   }
 
   function startBattle() {
+    if (phase !== 'setup') return;
     if (!allPlaced()) {
       saySetup('Place all ships before starting.');
       return;
