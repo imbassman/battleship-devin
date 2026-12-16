@@ -296,19 +296,6 @@ h2 {
   background: var(--water);
 }
 
-.heat-cell {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(124, 252, 154, 0.95), rgba(70, 209, 127, 0.55) 70%);
-}
-
-.board.vision-on .heat-cell {
-  opacity: calc(var(--heat, 0) * 0.6);
-}
-
 #setup-screen .cell {
   cursor: pointer;
 }

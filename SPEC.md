@@ -40,7 +40,6 @@ The AI has three difficulty levels, chosen on the harbor select screen:
 
 ## Phase 3 — polish (implemented)
 - Difficulty select (Easy / Normal / Hard) on the harbor select screen.
-- AI Vision toggle during battle: overlays a heat map on the player's board showing where the AI believes ships are, using the same probability math as Hard mode. Off by default.
 - Sound effects via the Web Audio API (no audio files): sonar ping on every shot, explosion on hit, splash on miss, deeper blast on sink. A mute toggle in the battle controls persists the setting in `localStorage`.
 - Screen shake (short) whenever any ship sinks.
 - Mayor letter now includes end-of-game stats: accuracy %, longest hit streak, total turns, and an all-time win/loss record persisted in `localStorage`.

@@ -25,7 +25,6 @@
   const mayorBodyEl = document.getElementById('mayor-body');
   const playAgainBtn = document.getElementById('play-again-btn');
   const mayorStatsEl = document.getElementById('mayor-stats');
-  const visionBtn = document.getElementById('vision-btn');
   const muteBtn = document.getElementById('mute-btn');
   const chooseSfBtn = document.getElementById('choose-sf');
   const chooseNycBtn = document.getElementById('choose-nyc');
@@ -49,7 +48,6 @@
   let lastHover = null;
   let inputLocked = false;
   let difficulty = 'normal';
-  let visionOn = false;
   let stats = null;
 
   function freshStats() {
@@ -93,10 +91,6 @@
         cell.dataset.r = r;
         cell.dataset.c = c;
         cell.addEventListener('click', () => onClick(r, c, cell));
-        const heat = document.createElement('i');
-        heat.className = 'heat-cell';
-        heat.setAttribute('aria-hidden', 'true');
-        cell.appendChild(heat);
         el.appendChild(cell);
       }
     }
@@ -128,30 +122,7 @@
         eCell.className = 'cell ' + shotState(game.enemy, r, c);
       }
     }
-    paintVision();
     updateStatus();
-  }
-
-  function paintVision() {
-    if (visionOn && phase === 'battle' && game.ai && typeof game.ai.heatMap === 'function') {
-      const heat = game.ai.heatMap();
-      let max = 0;
-      for (let r = 0; r < BOARD_SIZE; r++) {
-        for (let c = 0; c < BOARD_SIZE; c++) {
-          if (heat[r][c] > max) max = heat[r][c];
-        }
-      }
-      for (let r = 0; r < BOARD_SIZE; r++) {
-        for (let c = 0; c < BOARD_SIZE; c++) {
-          const hEl = cellAt(playerBoardEl, r, c).querySelector('.heat-cell');
-          const frac = max ? heat[r][c] / max : 0;
-          hEl.style.setProperty('--heat', frac.toFixed(3));
-        }
-      }
-      playerBoardEl.classList.add('vision-on');
-    } else {
-      playerBoardEl.classList.remove('vision-on');
-    }
   }
 
   function renderSetup() {
@@ -478,9 +449,7 @@
     game.randomizeEnemy();
     game.setupAI(difficulty);
     stats = freshStats();
-    visionOn = false;
     clearFlash();
-    updateVisionBtn();
     phase = 'battle';
     setupScreen.classList.add('hidden');
     battleScreen.classList.remove('hidden');
@@ -565,22 +534,11 @@
 
   confirmNo.addEventListener('click', () => modal.classList.add('hidden'));
 
-  function updateVisionBtn() {
-    visionBtn.textContent = 'AI Vision: ' + (visionOn ? 'On' : 'Off');
-    visionBtn.setAttribute('aria-pressed', visionOn ? 'true' : 'false');
-  }
-
   function updateMuteBtn() {
     const muted = SFX.isMuted();
     muteBtn.textContent = 'Sound: ' + (muted ? 'Off' : 'On');
     muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
   }
-
-  visionBtn.addEventListener('click', () => {
-    visionOn = !visionOn;
-    updateVisionBtn();
-    renderBoards();
-  });
 
   muteBtn.addEventListener('click', () => {
     SFX.toggleMuted();
