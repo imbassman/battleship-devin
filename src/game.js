@@ -122,8 +122,8 @@ function createGame() {
     randomizeEnemy() {
       randomizeShips(enemy);
     },
-    setupAI() {
-      if (typeof createAI === 'function') this.ai = createAI();
+    setupAI(difficulty) {
+      if (typeof createAI === 'function') this.ai = createAI(difficulty);
       if (!this.ai) throw new Error('AI module not loaded');
     },
     playerFire(r, c) {

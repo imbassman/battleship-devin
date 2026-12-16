@@ -153,6 +153,35 @@ h2 {
   color: var(--dim);
 }
 
+.diff-row {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diff-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin-right: 6px;
+}
+
+.diff-btn {
+  padding: 6px 14px;
+  font-size: 0.72rem;
+}
+
+.diff-btn.selected {
+  border-color: var(--acc);
+  color: var(--acc-bright);
+  background: #163521;
+  box-shadow: 0 0 12px rgba(70, 209, 127, 0.25);
+}
+
 /* ---------- Setup ---------- */
 
 #setup-panel {
@@ -378,6 +407,29 @@ h2 {
   cursor: crosshair;
 }
 
+#boards.shake {
+  animation: board-shake 0.45s ease-in-out;
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-5px, 3px);
+  }
+  40% {
+    transform: translate(4px, -3px);
+  }
+  60% {
+    transform: translate(-3px, -2px);
+  }
+  80% {
+    transform: translate(3px, 2px);
+  }
+}
+
 /* ---------- Status banner ---------- */
 
 #status-banner {
@@ -406,13 +458,6 @@ h2 {
 #status-main.lose {
   color: #ff8a75;
   font-weight: bold;
-}
-
-#status-score {
-  margin-top: 2px;
-  font-size: 0.78rem;
-  letter-spacing: 1px;
-  color: var(--dim);
 }
 
 /* ---------- Controls / buttons ---------- */
@@ -531,8 +576,9 @@ button:disabled {
 
 .mayor-letter .letter-headline {
   font-family: var(--mono);
-  font-size: 1.35rem;
-  letter-spacing: 2px;
+  font-size: 1.3rem;
+  font-size: clamp(1.15rem, calc(4.45vw - 5.5px), 1.3rem);
+  letter-spacing: 0.08em;
   line-height: 1.3;
   margin: 10px 0 4px;
 }
@@ -547,20 +593,26 @@ button:disabled {
   text-shadow: 0 0 14px rgba(255, 93, 74, 0.4);
 }
 
-.mayor-letter .letter-rule {
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 2px;
-  color: var(--dim);
-  margin: 0 0 20px;
-}
-
 .mayor-letter #mayor-body {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1rem;
   line-height: 1.65;
   color: #e4efe6;
   margin: 0 0 28px;
+}
+
+#mayor-stats {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  color: var(--dim);
+  margin: 0 0 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#mayor-stats .stat-line {
+  margin: 4px 0;
 }
 
 #play-again-btn {

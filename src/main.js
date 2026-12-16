@@ -11,7 +11,6 @@
   const setupHint = document.getElementById('setup-hint');
   const setupMessageEl = document.getElementById('setup-message');
   const statusMainEl = document.getElementById('status-main');
-  const statusScoreEl = document.getElementById('status-score');
   const rotateBtn = document.getElementById('rotate-btn');
   const randomizeBtn = document.getElementById('randomize-btn');
   const resetBtn = document.getElementById('reset-btn');
@@ -25,8 +24,11 @@
   const mayorHeadlineEl = document.getElementById('mayor-headline');
   const mayorBodyEl = document.getElementById('mayor-body');
   const playAgainBtn = document.getElementById('play-again-btn');
+  const mayorStatsEl = document.getElementById('mayor-stats');
+  const muteBtn = document.getElementById('mute-btn');
   const chooseSfBtn = document.getElementById('choose-sf');
   const chooseNycBtn = document.getElementById('choose-nyc');
+  const diffBtns = Array.from(document.querySelectorAll('.diff-btn'));
   const modal = document.getElementById('confirm-modal');
   const confirmYes = document.getElementById('confirm-yes');
   const confirmNo = document.getElementById('confirm-no');
@@ -45,6 +47,23 @@
   let horiz = true;
   let lastHover = null;
   let inputLocked = false;
+  let difficulty = 'normal';
+  let stats = null;
+
+  function freshStats() {
+    return { shots: 0, hits: 0, streak: 0, bestStreak: 0 };
+  }
+
+  function recordShot(res) {
+    stats.shots++;
+    if (res.result === 'hit' || res.result === 'sunk') {
+      stats.hits++;
+      stats.streak++;
+      if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+    } else {
+      stats.streak = 0;
+    }
+  }
 
   function placedNames() {
     return new Set(game.player.ships.map((s) => s.name));
@@ -191,17 +210,49 @@
         ': our harbor stands, our skyline stands, and our way of life stands — because you stood watch tonight. Every enemy vessel resting on the seabed is a morning this city gets to keep. The Office of the Mayor thanks you, Defender, and invites you to a celebration at dawn.'
       : 'To the people of ' + city +
         ': tonight the harbor was lost. We grieve with you, Defender, and we thank you for fighting anyway. The city will rise again — and we will be ready next time.';
+    const s = stats || freshStats();
+    const acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
+    mayorStatsEl.innerHTML =
+      '<div class="stat-line">ACCURACY ' + acc + '% (' + s.hits + '/' + s.shots + ' hits)</div>' +
+      '<div class="stat-line">LONGEST HIT STREAK ' + s.bestStreak + '</div>';
     gameoverScreen.classList.remove('hidden');
   }
 
   function maybeGameOver() {
-    if (phase === 'battle' && game.over) setTimeout(showGameOver, 900);
+    if (phase === 'battle' && game.over && !game._recorded) {
+      game._recorded = true;
+      setTimeout(showGameOver, 900);
+    }
   }
+
+  function playShotSound(res) {
+    SFX.ping();
+    if (res.result === 'sunk') {
+      SFX.sink();
+      shake();
+    } else if (res.result === 'hit') {
+      SFX.boom();
+    } else {
+      SFX.splash();
+    }
+  }
+
+  function shake() {
+    const el = document.getElementById('boards');
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  let statusFlash = null;
 
   function updateStatus() {
     let main;
     let cls = '';
-    if (phase === 'battle') {
+    if (statusFlash) {
+      main = statusFlash.text;
+      cls = statusFlash.cls;
+    } else if (phase === 'battle') {
       if (game.over) {
         main =
           game.winner === 'player'
@@ -214,14 +265,40 @@
             ? 'Your turn — fire on Enemy Waters'
             : 'Enemy turn…';
       }
-      statusScoreEl.textContent =
-        'You: ' + game.enemy.shots.size + ' shots | Enemy: ' + game.player.shots.size + ' shots';
     } else {
       main = 'Deploy your fleet';
-      statusScoreEl.textContent = '';
     }
     statusMainEl.textContent = main;
     statusMainEl.className = cls;
+  }
+
+  function showFlash(text, cls) {
+    if (statusFlash) clearTimeout(statusFlash.timer);
+    statusFlash = { text, cls, timer: null };
+    updateStatus();
+    statusFlash.timer = setTimeout(() => {
+      statusFlash = null;
+      updateStatus();
+    }, 1500);
+  }
+
+  function clearFlash() {
+    if (statusFlash) {
+      clearTimeout(statusFlash.timer);
+      statusFlash = null;
+    }
+  }
+
+  function playerFlash(res) {
+    if (res.result === 'sunk') showFlash('Enemy ' + res.ship.name + ' sunk!', 'win');
+    else if (res.result === 'hit') showFlash('Hit!', 'win');
+    else showFlash('Miss', '');
+  }
+
+  function aiFlash(res) {
+    if (res.result === 'sunk') showFlash('Your ' + res.ship.name + ' was sunk', 'lose');
+    else if (res.result === 'hit') showFlash('Enemy hit your ' + res.ship.name, 'lose');
+    else showFlash('Enemy missed', 'win');
   }
 
   function removeShip(name) {
@@ -326,6 +403,9 @@
     } catch (e) {
       return;
     }
+    recordShot(res);
+    playShotSound(res);
+    playerFlash(res);
     if (res.result === 'sunk') {
       toast('HARBOR COMMAND: Enemy ' + res.ship.name + ' destroyed.');
     }
@@ -346,6 +426,8 @@
       statusMainEl.className = 'lose';
       return;
     }
+    playShotSound(res);
+    aiFlash(res);
     if (res.result === 'sunk') {
       toast('HARBOR COMMAND: Our ' + res.ship.name + ' has been sunk.');
     }
@@ -365,7 +447,9 @@
       return;
     }
     game.randomizeEnemy();
-    game.setupAI();
+    game.setupAI(difficulty);
+    stats = freshStats();
+    clearFlash();
     phase = 'battle';
     setupScreen.classList.add('hidden');
     battleScreen.classList.remove('hidden');
@@ -382,6 +466,7 @@
     horiz = true;
     lastHover = null;
     inputLocked = false;
+    clearFlash();
     saySetup('');
     startScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
@@ -449,6 +534,24 @@
 
   confirmNo.addEventListener('click', () => modal.classList.add('hidden'));
 
+  function updateMuteBtn() {
+    const muted = SFX.isMuted();
+    muteBtn.textContent = 'Sound: ' + (muted ? 'Off' : 'On');
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+  }
+
+  muteBtn.addEventListener('click', () => {
+    SFX.toggleMuted();
+    updateMuteBtn();
+  });
+
+  diffBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      difficulty = btn.dataset.diff;
+      diffBtns.forEach((b) => b.classList.toggle('selected', b === btn));
+    });
+  });
+
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'r' || e.key === 'R') && phase === 'setup') rotate();
   });
@@ -475,4 +578,5 @@
 
   renderSetup();
   renderBoards();
+  updateMuteBtn();
 })();
