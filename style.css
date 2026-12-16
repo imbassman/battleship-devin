@@ -473,13 +473,6 @@ h2 {
   font-weight: bold;
 }
 
-#status-score {
-  margin-top: 2px;
-  font-size: 0.78rem;
-  letter-spacing: 1px;
-  color: var(--dim);
-}
-
 /* ---------- Controls / buttons ---------- */
 
 #setup-controls,
@@ -610,14 +603,6 @@ button:disabled {
 .mayor-letter .letter-headline.lose {
   color: #ff5d4a;
   text-shadow: 0 0 14px rgba(255, 93, 74, 0.4);
-}
-
-.mayor-letter .letter-rule {
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  letter-spacing: 2px;
-  color: var(--dim);
-  margin: 0 0 20px;
 }
 
 .mayor-letter #mayor-body {

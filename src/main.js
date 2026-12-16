@@ -11,7 +11,6 @@
   const setupHint = document.getElementById('setup-hint');
   const setupMessageEl = document.getElementById('setup-message');
   const statusMainEl = document.getElementById('status-main');
-  const statusScoreEl = document.getElementById('status-score');
   const rotateBtn = document.getElementById('rotate-btn');
   const randomizeBtn = document.getElementById('randomize-btn');
   const resetBtn = document.getElementById('reset-btn');
@@ -266,7 +265,6 @@
     mayorStatsEl.innerHTML =
       '<div class="stat-line">ACCURACY ' + acc + '% (' + s.hits + '/' + s.shots + ' hits)</div>' +
       '<div class="stat-line">LONGEST HIT STREAK ' + s.bestStreak + '</div>' +
-      '<div class="stat-line">TURNS ' + s.shots + '</div>' +
       '<div class="stat-line record">SERVICE RECORD: ' + record.wins + ' W — ' + record.losses + ' L</div>';
     gameoverScreen.classList.remove('hidden');
   }
@@ -300,10 +298,15 @@
     el.classList.add('shake');
   }
 
+  let statusFlash = null;
+
   function updateStatus() {
     let main;
     let cls = '';
-    if (phase === 'battle') {
+    if (statusFlash) {
+      main = statusFlash.text;
+      cls = statusFlash.cls;
+    } else if (phase === 'battle') {
       if (game.over) {
         main =
           game.winner === 'player'
@@ -316,14 +319,40 @@
             ? 'Your turn — fire on Enemy Waters'
             : 'Enemy turn…';
       }
-      statusScoreEl.textContent =
-        'You: ' + game.enemy.shots.size + ' shots | Enemy: ' + game.player.shots.size + ' shots';
     } else {
       main = 'Deploy your fleet';
-      statusScoreEl.textContent = '';
     }
     statusMainEl.textContent = main;
     statusMainEl.className = cls;
+  }
+
+  function showFlash(text, cls) {
+    if (statusFlash) clearTimeout(statusFlash.timer);
+    statusFlash = { text, cls, timer: null };
+    updateStatus();
+    statusFlash.timer = setTimeout(() => {
+      statusFlash = null;
+      updateStatus();
+    }, 1500);
+  }
+
+  function clearFlash() {
+    if (statusFlash) {
+      clearTimeout(statusFlash.timer);
+      statusFlash = null;
+    }
+  }
+
+  function playerFlash(res) {
+    if (res.result === 'sunk') showFlash('Enemy ' + res.ship.name + ' sunk!', 'win');
+    else if (res.result === 'hit') showFlash('Hit!', 'win');
+    else showFlash('Miss', '');
+  }
+
+  function aiFlash(res) {
+    if (res.result === 'sunk') showFlash('Your ' + res.ship.name + ' was sunk', 'lose');
+    else if (res.result === 'hit') showFlash('Enemy hit your ' + res.ship.name, 'lose');
+    else showFlash('Enemy missed', 'win');
   }
 
   function removeShip(name) {
@@ -430,6 +459,7 @@
     }
     recordShot(res);
     playShotSound(res);
+    playerFlash(res);
     if (res.result === 'sunk') {
       toast('HARBOR COMMAND: Enemy ' + res.ship.name + ' destroyed.');
     }
@@ -451,6 +481,7 @@
       return;
     }
     playShotSound(res);
+    aiFlash(res);
     if (res.result === 'sunk') {
       toast('HARBOR COMMAND: Our ' + res.ship.name + ' has been sunk.');
     }
@@ -473,6 +504,7 @@
     game.setupAI(difficulty);
     stats = freshStats();
     visionOn = false;
+    clearFlash();
     updateVisionBtn();
     phase = 'battle';
     setupScreen.classList.add('hidden');
@@ -490,6 +522,7 @@
     horiz = true;
     lastHover = null;
     inputLocked = false;
+    clearFlash();
     saySetup('');
     startScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
